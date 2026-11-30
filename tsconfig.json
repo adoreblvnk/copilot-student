@@ -1,16 +1,8 @@
 {
   "compilerOptions": {
-    "target": "ES2024",
     "module": "NodeNext",
-    "moduleResolution": "NodeNext",
     "noEmit": true,
-    "allowImportingTsExtensions": true,
-    "erasableSyntaxOnly": true,
     "strict": true,
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true,
-    "resolveJsonModule": true
-  },
-  "include": ["index.ts", "env.d.ts"]
+    "skipLibCheck": true
+  }
 }
