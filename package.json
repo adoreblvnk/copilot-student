@@ -1,0 +1,26 @@
+{
+  "name": "copilot-student",
+  "version": "0.1.0",
+  "description": "Use GitHub Copilot Auto (Student and Free plans) in OMP (Oh My Pi)",
+  "private": true,
+  "type": "module",
+  "keywords": [
+    "omp",
+    "omp-extension",
+    "github-copilot",
+    "llm-provider"
+  ],
+  "license": "MIT",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.8.2"
+  },
+  "omp": {
+    "extensions": [
+      "./index.ts"
+    ]
+  }
+}
