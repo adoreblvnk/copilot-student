@@ -9,7 +9,8 @@ import {
 } from "@oh-my-pi/pi-ai";
 import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 
-// OMP's own GitHub Copilot OAuth app, so this login matches `/login github-copilot`.
+// OMP's own GitHub Copilot OAuth app. Registering any `oauth` on `github-copilot` replaces OMP's built-in
+// login, so this one stores the same credential fields and existing `/login github-copilot` sessions keep working.
 const CLIENT_ID = "Ov23li8tweQw6odWQebz";
 const DEFAULT_API = "https://api.githubcopilot.com";
 const API_VERSION = "2026-08-01";
@@ -21,6 +22,7 @@ interface Credentials {
   refresh: string;
   expires: number;
   apiEndpoint?: string;
+  tokenBasedBilling?: boolean;
 }
 
 interface Key {
@@ -100,18 +102,30 @@ async function login(callbacks: {
   if (!user.ok) throw new Error(`Copilot is not enabled for this account (HTTP ${user.status})`);
   const info: unknown = await user.json();
   const endpoints = isJson(info) && isJson(info.endpoints) ? info.endpoints : {};
-  return { access: token, refresh: token, expires: NEVER, apiEndpoint: str(endpoints.api) };
+  const quota = isJson(info) && isJson(info.quota_snapshots) ? info.quota_snapshots.premium_interactions : undefined;
+  const billing = isJson(info) ? (info.token_based_billing ?? (isJson(quota) ? quota.token_based_billing : undefined)) : undefined;
+  return {
+    access: token,
+    refresh: token,
+    expires: NEVER,
+    apiEndpoint: str(endpoints.api),
+    ...(typeof billing === "boolean" ? { tokenBasedBilling: billing } : {}),
+  };
 }
 
-// Same shape as OMP's own Copilot key, so its built-in transport finds the account's endpoint.
+// Same JSON key OMP's built-in Copilot login produces, so its transport finds the account's endpoint.
 function getApiKey(credentials: Credentials): string {
-  return JSON.stringify({ token: credentials.access, apiEndpoint: credentials.apiEndpoint } satisfies Key);
+  return JSON.stringify({
+    token: credentials.access,
+    apiEndpoint: credentials.apiEndpoint,
+    tokenBasedBilling: credentials.tokenBasedBilling,
+  });
 }
 
 function parseKey(apiKey: string | undefined): Key {
   const parsed: unknown = apiKey ? JSON.parse(apiKey) : undefined;
   const token = isJson(parsed) ? str(parsed.token) : undefined;
-  if (!isJson(parsed) || !token) throw new Error("Not logged in. Run /login and choose Copilot Student (Auto).");
+  if (!isJson(parsed) || !token) throw new Error("Not logged in. Run /login github-copilot.");
   return { token, apiEndpoint: str(parsed.apiEndpoint) };
 }
 
@@ -179,11 +193,12 @@ function streamAuto(model: Model, context: Context, options?: StreamOptions) {
 export default function copilotStudentPlugin(pi: ExtensionAPI) {
   pi.setLabel("Copilot Student");
 
-  pi.registerProvider("copilot-student", {
+  // Static `models` are appended to the built-in Copilot catalog; the custom api routes only `auto` here.
+  pi.registerProvider("github-copilot", {
     baseUrl: DEFAULT_API,
     api: "copilot-student-auto",
     oauth: {
-      name: "Copilot Student (Auto)",
+      name: "GitHub Copilot",
       login,
       refreshToken: async (credentials: Credentials) => credentials,
       getApiKey,
