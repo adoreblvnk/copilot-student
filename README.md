@@ -5,7 +5,13 @@ Use GitHub Copilot **Auto** in [OMP (Oh My Pi)](https://github.com/can1357/oh-my
 ## Install
 
 ```sh
-omp install https://github.com/adoreblvnk/copilot-student
+omp plugin install https://github.com/adoreblvnk/copilot-student
+```
+
+## Update
+
+```sh
+omp plugin upgrade copilot-student
 ```
 
 ## Sign in
