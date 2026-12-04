@@ -8,7 +8,7 @@
   },
   "omp": {
     "extensions": [
-      "./index.ts"
+      "./omp/index.ts"
     ]
   }
 }
