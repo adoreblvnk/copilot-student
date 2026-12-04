@@ -1,0 +1,9 @@
+name: copilot-student
+kind: model-provider
+version: 0.1.0
+description: >
+  Use GitHub Copilot Auto in Hermes on plans that only allow Auto, such as Copilot
+  Student and Free. Registers the copilot-student provider with Auto session routing,
+  device-code sign-in (`hermes auth add copilot-student`), and Copilot API token exchange.
+author: "adoreblvnk"
+homepage: https://github.com/adoreblvnk/copilot-student
